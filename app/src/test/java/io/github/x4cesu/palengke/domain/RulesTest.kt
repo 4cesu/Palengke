@@ -6,6 +6,12 @@ import org.junit.Test
 
 class RulesTest {
     @Test
+    fun `signs such as a half are read as amounts`() {
+        assertEquals(Typed("Baboy", 500, Measure.KG), parseTyped("½ kg Baboy"))
+        assertEquals(Typed("Baboy", 1_250, Measure.KG), parseTyped("baboy 1 ¼ kg"))
+    }
+
+    @Test
     fun `amounts are read as people write them`() {
         mapOf("2" to 2000L, "0.5" to 500L, "0,25" to 250L, "1/2" to 500L, "1 1/2" to 1500L, " 3 " to 3000L, "1,000" to 1_000_000L, "1/3" to 333L).forEach { (text, amount) -> assertEquals(text, amount, parseQuantity(text)) }
         listOf("", "0", "-1", "1/0", "abc", "1e9", "10001", "0.0001", "1/").forEach { assertNull(it, parseQuantity(it)) }

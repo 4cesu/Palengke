@@ -87,9 +87,11 @@ private const val AMOUNT = """(\d+ \d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)"""
 private val AMOUNT_FIRST = Regex("""$AMOUNT ?([a-zA-Z]+)?(?: (.+))?""")
 private val AMOUNT_LAST = Regex("""(.+) $AMOUNT ?([a-zA-Z]+)""")
 
+private val PARTS = listOf("\u00bd" to ".5", "\u00bc" to ".25", "\u00be" to ".75")
+
 /** Understands "2 kg bangus", "3 itlog" and "bangus 2 kg". */
 fun parseTyped(text: String): Typed {
-    val clean = text.trim().replace(Regex("\\s+"), " ")
+    val clean = PARTS.fold(text) { line, (sign, part) -> line.replace(Regex("""(\d*) ?$sign""")) { it.groupValues[1].ifEmpty { "0" } + part + " " } }.trim().replace(Regex("\\s+"), " ")
     AMOUNT_FIRST.matchEntire(clean)?.let { match ->
         val (amount, word, rest) = match.destructured
         val unit = WORDS[word.lowercase()]

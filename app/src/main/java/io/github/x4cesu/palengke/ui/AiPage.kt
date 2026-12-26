@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.x4cesu.palengke.ai.*
@@ -43,15 +44,18 @@ fun AiPage(data: MarketData, list: ListRow) {
     val question = rememberQuestion()
     var wish by rememberText()
     var answer by rememberText()
-    FormPage("Ask AI for a list", changed = answer.isNotEmpty() || wish.isNotBlank()) {
+    // Apart from the text, because the user may clear it to write their own.
+    var hasAnswer by rememberSaveable { mutableStateOf(false) }
+    FormPage("Ask AI for a list", changed = hasAnswer || wish.isNotBlank()) {
         if (keys.isEmpty()) return@FormPage NoKeyYet("An AI can turn a dish, a plan or a pasted message into items for your list.")
-        if (answer.isEmpty()) {
+        if (!hasAnswer) {
             Lines("What do you need?", wish) { wish = it.take(MAX_WISH) }
             Hint("For example: sinigang for 6 and breakfast for three days. Or paste a message or recipe.", Modifier.padding(top = 6.dp))
             AskButton(question, keys, "this text, and the names of your items and pantry food,", wish.isNotBlank()) {
                 question.ask(listOrder(data), wish) { json ->
                     answer = json.lines("items").take(MAX_ITEMS).joinToString("\n")
-                    answer.isNotEmpty()
+                    hasAnswer = answer.isNotEmpty()
+                    hasAnswer
                 }
             }
             return@FormPage
@@ -63,7 +67,7 @@ fun AiPage(data: MarketData, list: ListRow) {
         MainButton(if (wanted.size == 1) "Add 1 item" else "Add ${wanted.size} items", Modifier.fillMaxWidth().padding(top = 16.dp), wanted.isNotEmpty()) {
             app.edit(app::back) { app.container.market.addAll(list.id, wanted) }
         }
-        QuietButton("Ask again", Modifier.padding(top = 12.dp)) { answer = "" }
+        QuietButton("Ask again", Modifier.padding(top = 12.dp)) { hasAnswer = false }
     }
 }
 
