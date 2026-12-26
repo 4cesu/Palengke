@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /** One drawn set: 24 dp, one stroke width, round ends. */
 object AppIcons {
+    val Sparkle = icon("M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z")
     val Box = icon("M3 4h18v4H3zM5 8v12h14V8M10 12h4")
     val Home = icon("M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z")
     val List = icon("M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01")

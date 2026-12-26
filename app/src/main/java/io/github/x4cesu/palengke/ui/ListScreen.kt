@@ -55,6 +55,7 @@ private fun ListPane(data: MarketData, list: ListRow) {
     val items = data.itemsOf(list.id)
     TabPage(list.name, action = {
         if (items.isNotEmpty()) RoundIcon(AppIcons.Share, "Share this list") { share(context, data, list, sign) }
+        RoundIcon(AppIcons.Sparkle, "Ask AI for a list") { app.open("ai") }
         RoundIcon(AppIcons.Folder, "Your lists") { app.open("lists") }
     }) {
         BackupHint(data.products.isNotEmpty())

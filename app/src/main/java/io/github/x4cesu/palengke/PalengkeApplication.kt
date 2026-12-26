@@ -7,6 +7,8 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import io.github.x4cesu.palengke.ai.AiClient
+import io.github.x4cesu.palengke.ai.AiKeys
 import io.github.x4cesu.palengke.data.FoodReminders
 import io.github.x4cesu.palengke.data.Market
 import io.github.x4cesu.palengke.data.MarketDatabase
@@ -31,8 +33,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 open class PalengkeApplication : Application() {
-    val container: AppContainer by lazy { AppContainer(this, secrets()) }
+    val container: AppContainer by lazy { AppContainer(this, secrets(), aiClient()) }
 
+    protected open fun aiClient() = AiClient()
     protected open fun secrets(): SecretBox = KeystoreSecretBox()
 
     override fun onCreate() {
@@ -42,7 +45,7 @@ open class PalengkeApplication : Application() {
 }
 
 /** Creates each shared object once. */
-class AppContainer(context: Context, secrets: SecretBox) {
+class AppContainer(context: Context, secrets: SecretBox, aiClient: AiClient) {
     /** For work that must finish even when the screen closes. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val dataStore = PreferenceDataStoreFactory.create(
@@ -56,6 +59,10 @@ class AppContainer(context: Context, secrets: SecretBox) {
     val market = Market(MarketDatabase.create(context), PlainVault(File(context.filesDir, "files")), time)
     val backups = Backups(context, market, settings, time, secrets)
     val lock = AppLock()
+    val ai = AiKeys(
+        PreferenceDataStoreFactory.create(corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }) { context.preferencesDataStoreFile("ai_keys") },
+        secrets, aiClient,
+    )
     val reminders = Reminders(context, FoodReminders(market, settings, time), settings, time)
     val updater = Updater(
         UpdateClient(BuildConfig.UPDATE_URL, BuildConfig.DEBUG),
@@ -85,6 +92,7 @@ class AppContainer(context: Context, secrets: SecretBox) {
         market.deleteAll()
         backups.deletePrivateCopies()
         settings.clear()
+        ai.clear()
         reminders.clear()
     }
 }

@@ -89,7 +89,10 @@ private fun FollowLinks(links: MutableStateFlow<Page?>) {
     val app = LocalApp.current
     val link by links.collectAsStateWithLifecycle()
     LaunchedEffect(link) {
-        link?.let { app.open(it.route, it.id) }
+        link?.let {
+            // A tab closes the pages on top, and with them what was typed.
+            if (isTab(it.route) && app.beforeBack != null) app.say("Save or leave this page first.") else app.open(it.route, it.id)
+        }
         links.value = null
     }
 }

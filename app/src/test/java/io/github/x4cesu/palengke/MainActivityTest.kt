@@ -67,6 +67,30 @@ abstract class ScreenTest {
 @Config(sdk = [26, 36], qualifiers = "w411dp-h891dp")
 class PhoneTest : ScreenTest() {
     @Test
+    fun `the AI suggests items, which are added only on request`() {
+        start()
+        val app = rule.activity.application as TestPalengkeApplication
+        val answer = { text: String -> 200 to """{"choices":[{"message":{"content":"$text"}}]}""" }
+        app.aiAnswers += 200 to """{"data":[{"id":"gemini-9-flash-lite"}]}"""
+        app.aiAnswers += answer("OK")
+        app.aiAnswers += answer("""{\"items\":[\"1 kg Baboy\",\"- 3 Itlog\",\"Kangkong\"]}""")
+        tap("Ask AI for a list")
+        tap("Add a key")
+        tap("Add a key")
+        type("API key", "abc")
+        tap("Test and save")
+        waitFor("Ready, asked first")
+        tap("Back")
+        type("What do you need?", "sinigang")
+        tap("Ask")
+        waitFor("suggestion")
+        assertEquals(0, data().items.size)
+        tap("Add 3 items")
+        rule.waitUntil(10_000) { data().items.size == 3 }
+        assertEquals(setOf(Triple("Baboy", 1_000L, "KG"), Triple("Itlog", 3_000L, "PC"), Triple("Kangkong", 1_000L, "TALI")), data().run { items.map { Triple(product(it.productId).name, it.quantity, it.unit.name) }.toSet() })
+    }
+
+    @Test
     fun `a whole shopping trip, from the list to the pantry`() {
         start()
         tap("Add item")
@@ -74,6 +98,8 @@ class PhoneTest : ScreenTest() {
         type("Price for all", "240")
         tap("Add and type another")
         rule.waitUntil(10_000) { data().items.size == 1 }
+        // The form clears a moment after the item is stored.
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("2 kg bangus") and hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
         type("Item, such as", "sabon")
         rule.onAllNodes(hasText("Add item") and hasClickAction()).onFirst().performScrollTo().performClick()
         waitFor("1 item has no price yet")

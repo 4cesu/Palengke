@@ -3,6 +3,9 @@ package io.github.x4cesu.palengke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.x4cesu.palengke.ai.AiSection
+import io.github.x4cesu.palengke.ai.KeyPage
+import io.github.x4cesu.palengke.ai.KeysPage
 import io.github.x4cesu.palengke.data.FOOD_REMINDERS
 import io.github.x4cesu.palengke.kit.AppIcons
 import io.github.x4cesu.palengke.kit.Line
@@ -15,6 +18,7 @@ import io.github.x4cesu.palengke.kit.Settings
 import io.github.x4cesu.palengke.kit.SwitchRow
 import io.github.x4cesu.palengke.kit.Tab
 import io.github.x4cesu.palengke.kit.TimeRow
+import io.github.x4cesu.palengke.ui.AiPage
 import io.github.x4cesu.palengke.ui.FinishPage
 import io.github.x4cesu.palengke.ui.ItemPage
 import io.github.x4cesu.palengke.ui.ListEditPage
@@ -40,7 +44,7 @@ val LINKABLE = setOf("pantry", "list")
 
 const val SECURE_SCREEN = false
 const val BACKUP_NEEDS_PASSWORD = false
-const val DELETE_WARNING = "This removes every list, your pantry and all prices from this device."
+const val DELETE_WARNING = "This removes every list, your pantry, all prices and AI keys from this device."
 
 private const val CURRENCY = "currency"
 private val CURRENCIES = listOf("₱", "$", "€", "£", "¥", "₩", "₹", "RM", "Rp", "S$", "HK$", "AED ", "SAR ")
@@ -64,6 +68,9 @@ fun AppPage(page: Page) {
         "list-edit" -> ListEditPage(data, page.id)
         "shop" -> ShopPage(data, list)
         "finish" -> FinishPage(data, list)
+        "ai" -> AiPage(data, list)
+        "ai_keys" -> KeysPage()
+        "ai_key" -> KeyPage(page.id)
         else -> ListScreen(data, list)
     }
 }
@@ -73,6 +80,7 @@ fun MoreExtras() {
     val app = LocalApp.current
     val settings = LocalSettings.current
     val reminders = settings.isOn(FOOD_REMINDERS, default = true)
+    AiSection()
     Section("Food reminders") {
         SwitchRow("Food to use soon", "Two days before its date, and on the day", reminders) { on -> app.set { it.with(FOOD_REMINDERS, on) } }
         if (reminders) {

@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **planned, not built yet.** Written 2026-12-26. Build order: 2 of 8 (Ipon's utang feature is 3).
+Status: **version 1.1.0.** Written 2026-12-26, 1.0.0 finished that day, 1.1.0 (AI) on 2026-12-27. Build order: 2 of 8 (Ipon's utang feature is 3).
 
 ## 1. What it is
 
@@ -86,6 +86,15 @@ Each rule that can be tested gets a test.
 - Phone: bottom bar. From 700 dp wide: side bar and two columns.
 - Rotating, folding or resizing never loses what is being typed.
 
+### 4.9 AI helper, added in 1.1.0
+- AI is off until the user adds a key, and asks only after a tap. It turns a wish or a pasted text into items, without what is in the pantry.
+- The answer only fills in a form. Nothing is stored until the user saves it.
+- Google Gemini, OpenRouter, NVIDIA NIM, OpenAI, Anthropic Claude, or another service with OpenAI's format. The first
+  ready key is asked. A key at its limit rests, an expired one or one without credit is skipped until the user fixes it.
+- A key goes only to the service it was saved for, over https, without redirects. It is encrypted with the Android
+  Keystore, in its own file, and never in a backup or log. The code is the same as in Sabi.
+- Not tested: a real answer from a service. No key was available, so the tests use a pretend one.
+
 ### 4.8 Ease of use, added during the build
 - One line is enough: "2 kg bangus" fills in the item, amount and unit. About 60 common market items are suggested.
 - Items follow the order of a walk through the market. A missing price is filled in from the last one seen.
@@ -122,7 +131,7 @@ Barcode scanning, live store prices, shared lists between phones. Also accounts,
 - Android's own cloud backup is off, so data does not leave the phone unnoticed.
 - Backup files and anything from another app are size-limited and fully checked before use.
 
-**Permissions:** notifications, run after restart, internet and install updates (both only for updates).
+**Permissions:** notifications, run after restart, internet (updates and the AI helper) and install updates.
 
 ## 7. Releases and signing
 
