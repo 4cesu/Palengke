@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.x4cesu.palengke.domain.Measure
+import io.github.x4cesu.palengke.kit.Page
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,6 +68,21 @@ abstract class ScreenTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 36], qualifiers = "w411dp-h891dp")
 class PhoneTest : ScreenTest() {
+    @Test
+    fun `a notification does not throw away what is being typed`() {
+        start()
+        tap("More")
+        tap("List")
+        tap("Add item")
+        val field = hasSetTextAction()
+        rule.waitUntilAtLeastOneExists(field, 10_000)
+        rule.onAllNodes(field).onFirst().performTextInput("Half typed")
+        val link = shadowOf(MainActivity.pageIntent(rule.activity, Page("pantry"))).savedIntent
+        rule.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, link) }
+        waitFor("Save or leave this page first.")
+        waitFor("Half typed")
+    }
+
     @Test
     fun `the AI suggests items, which are added only on request`() {
         start()
